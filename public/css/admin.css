@@ -1,0 +1,40 @@
+/* =========================================================
+   Paradise Textiles — Admin Panel Stylesheet
+   ========================================================= */
+
+body {
+    font-size: 0.9rem;
+}
+
+#wrapper {
+    min-height: 100vh;
+}
+
+#sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.table th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+}
+
+.btn-warning {
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #f5c518;
+    box-shadow: 0 0 0 0.2rem rgba(245,197,24,0.2);
+}

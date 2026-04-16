@@ -1,0 +1,68 @@
+####################################################
+# Paradise Textiles — .gitignore
+# Laravel 11 + cPanel shared hosting
+####################################################
+
+# ── Dependencies (never commit these) ──────────────
+/vendor
+/node_modules
+
+# ── Environment files (NEVER commit real credentials) ──
+.env
+.env.backup
+# NOTE: .env.example and .env.production ARE tracked (they contain only REPLACE_ME placeholders)
+
+# ── Laravel cache & compiled files ─────────────────
+/bootstrap/cache/*.php
+/public/hot
+
+# ── Storage: exclude content, keep directory structure ─
+/public/storage
+
+# Logs — exclude content, keep directory (needed by Laravel)
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Framework cache — content only
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitkeep
+
+# Sessions — content only
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitkeep
+
+# Compiled views — content only
+/storage/framework/views/*
+!/storage/framework/views/.gitkeep
+
+# Uploaded user files — content only
+/storage/app/public/*
+!/storage/app/public/.gitkeep
+
+# Private app storage — content only
+/storage/app/private/*
+!/storage/app/private/.gitkeep
+
+# Storage key files
+/storage/*.key
+
+# ── Testing ────────────────────────────────────────
+/.phpunit.cache
+/.phpunit.result.cache
+/coverage
+
+# ── IDE & OS files ─────────────────────────────────
+/.fleet
+/.idea
+/.vscode
+/.claude
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Misc ───────────────────────────────────────────
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log

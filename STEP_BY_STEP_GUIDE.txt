@@ -1,0 +1,329 @@
+================================================================
+ PARADISE TEXTILES — COMPLETE STEP-BY-STEP GUIDE
+ Local Setup (XAMPP) + cPanel Deployment (Namecheap)
+================================================================
+
+QUICK SUMMARY OF CREDENTIALS
+  Admin login:    admin@paradise.textilesbd.com / admin1234
+  Customer login: customer@example.com / password
+  DB (local):     paradise_textiles / root / (no password)
+
+
+================================================================
+ PART 1: LOCAL SETUP ON XAMPP (WINDOWS)
+================================================================
+
+PREREQUISITES — CHECK THESE FIRST
+----------------------------------
+  ✓ XAMPP installed (version with PHP 8.2+)
+  ✓ XAMPP MySQL and Apache started
+  ✓ Composer installed globally
+  ✓ Project at D:\paradise.textilesbd.com
+
+STEP 1 — Create the database in phpMyAdmin
+------------------------------------------
+  1. Open browser → http://localhost/phpmyadmin
+  2. Click "New" (left sidebar)
+  3. Database name: paradise_textiles
+  4. Collation:     utf8mb4_unicode_ci
+  5. Click CREATE
+
+STEP 2 — Verify .env file
+--------------------------
+  The .env file is already set up at:
+    D:\paradise.textilesbd.com\.env
+
+  Verify these values match:
+    DB_DATABASE=paradise_textiles
+    DB_USERNAME=root
+    DB_PASSWORD=            ← (empty — no quotes needed)
+    APP_URL=http://localhost:8000
+    APP_DEBUG=true
+    APP_ENV=local
+
+  NOTE: Leave STRIPE_KEY and STRIPE_SECRET as
+  "pk_test_REPLACE..." for now. You only need real
+  Stripe keys when you want to test payments.
+
+STEP 3 — Open Command Prompt (as Administrator)
+-----------------------------------------------
+  Press: Windows key → type "cmd" → right-click → Run as Administrator
+  Then navigate to project:
+
+    cd D:\paradise.textilesbd.com
+
+STEP 4 — Generate application key
+-----------------------------------
+  C:\xampp\php\php.exe artisan key:generate
+
+  ✓ You should see: "Application key set successfully."
+  ✓ Check .env — APP_KEY should now have a value like: base64:xxxxx
+
+STEP 5 — Run database migrations
+----------------------------------
+  C:\xampp\php\php.exe artisan migrate
+
+  ✓ You should see all 8 tables being created:
+    - users
+    - user_profiles
+    - categories
+    - products
+    - product_images
+    - orders
+    - order_items
+    - service_requests
+
+  If you see errors → check DB credentials in .env
+
+STEP 6 — Seed the database
+----------------------------
+  C:\xampp\php\php.exe artisan db:seed
+
+  ✓ Creates: 1 admin user, 1 customer, 5 categories, 8 products
+
+STEP 7 — Create storage symlink
+---------------------------------
+  C:\xampp\php\php.exe artisan storage:link
+
+  ✓ Creates: public/storage → storage/app/public
+
+STEP 8 — Start development server
+-----------------------------------
+  C:\xampp\php\php.exe artisan serve
+
+  ✓ Visit: http://localhost:8000
+
+STEP 9 — Test the application
+-------------------------------
+  ✓ Home page:     http://localhost:8000
+  ✓ Products:      http://localhost:8000/products
+  ✓ Register:      http://localhost:8000/register
+  ✓ Login:         http://localhost:8000/login
+  ✓ Admin panel:   http://localhost:8000/admin
+       (Login: admin@paradise.textilesbd.com / admin1234)
+
+  ADMIN PANEL FEATURES TO TEST:
+  • Add a new product with images
+  • Add a category
+  • View dashboard stats
+
+  SHOP FEATURES TO TEST:
+  • Browse products
+  • Add to cart (check cart badge updates)
+  • Register a new customer account
+  • View cart page
+
+  NOTE: Stripe checkout requires real Stripe test keys.
+  Skip payment testing locally unless you add Stripe keys.
+
+================================================================
+ PART 2: cPanel DEPLOYMENT (NAMECHEAP)
+================================================================
+
+PREREQUISITES
+-------------
+  ✓ Namecheap hosting account with cPanel access
+  ✓ Domain: paradise.textilesbd.com (subdomain already configured)
+  ✓ cPanel shows PHP 8.2+ available
+  ✓ Stripe live keys (get from dashboard.stripe.com)
+
+STEP 1 — Configure subdomain in cPanel
+----------------------------------------
+  1. Login to cPanel (https://yourserver.namecheap.com:2083)
+  2. Go to: Domains → Subdomains (or Addon Domains)
+  3. Create subdomain: paradise.textilesbd.com
+  4. Document Root: /home/yourusername/paradise_textiles/public
+     ← THIS IS CRITICAL. Must point to the /public folder!
+  5. Save
+
+STEP 2 — Create MySQL database in cPanel
+------------------------------------------
+  1. cPanel → MySQL Databases
+  2. Create database:  yourusername_paradise
+  3. Create user:      yourusername_ptuser (with strong password)
+  4. Add user to DB:   Select "All Privileges" → Add
+  5. Note down: database name, username, password (you'll need them)
+
+STEP 3 — Set PHP version in cPanel
+-------------------------------------
+  1. cPanel → Software → PHP Selector (or MultiPHP Manager)
+  2. Select PHP 8.2 or 8.3
+  3. Enable these extensions: pdo_mysql, mbstring, openssl,
+     fileinfo, gd, exif, tokenizer, xml, ctype, json, bcmath
+
+STEP 4 — Prepare production .env
+----------------------------------
+  Copy .env.production to .env on your local machine and fill in:
+
+    DB_DATABASE=yourusername_paradise
+    DB_USERNAME=yourusername_ptuser
+    DB_PASSWORD=your_strong_db_password
+    APP_URL=https://paradise.textilesbd.com
+    APP_ENV=production
+    APP_DEBUG=false
+    STRIPE_KEY=pk_live_your_real_key
+    STRIPE_SECRET=sk_live_your_real_secret
+
+  DO NOT upload this to git. Use FTP to upload directly.
+
+STEP 5 — Upload files to server
+---------------------------------
+  METHOD A — File Manager (small projects):
+  1. Zip the entire project folder (exclude: vendor/, .git/, node_modules/)
+  2. Upload zip to: /home/yourusername/ via File Manager
+  3. Extract to: /home/yourusername/paradise_textiles/
+  4. Result structure:
+       /home/yourusername/paradise_textiles/
+         ├── app/
+         ├── bootstrap/
+         ├── config/
+         ├── database/
+         ├── public/        ← subdomain points HERE
+         ├── resources/
+         ├── routes/
+         ├── storage/
+         ├── vendor/
+         └── .env           ← your production .env
+
+  METHOD B — FTP (recommended for large vendor/ folder):
+  1. Use FileZilla
+  2. Host: ftp.paradise.textilesbd.com
+  3. Upload ALL files including vendor/
+  4. Upload your production .env separately
+
+STEP 6 — Run setup script on server
+--------------------------------------
+  1. Visit: https://paradise.textilesbd.com/setup.php?token=paradise2025setup
+  2. Wait for all commands to complete
+  3. Check for any red ✗ errors
+  4. If success → DELETE setup.php immediately!
+
+  ALTERNATIVELY — Use cPanel Terminal:
+    cd /home/yourusername/paradise_textiles
+    php artisan key:generate --force
+    php artisan migrate --force
+    php artisan db:seed --force
+    php artisan storage:link
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+
+STEP 7 — Set file permissions
+-------------------------------
+  In cPanel Terminal or File Manager → Permissions:
+
+    storage/           → 775 (recursive)
+    bootstrap/cache/   → 775
+
+  Via Terminal:
+    chmod -R 775 storage bootstrap/cache
+
+STEP 8 — Enable SSL (HTTPS)
+-----------------------------
+  1. cPanel → SSL/TLS → AutoSSL (Let's Encrypt)
+  2. Or: Namecheap → SSL Certificates → activate for subdomain
+  3. Wait ~5 minutes for SSL to propagate
+
+STEP 9 — Final verification
+-----------------------------
+  ✓ https://paradise.textilesbd.com          → Home page loads
+  ✓ https://paradise.textilesbd.com/products → Products display
+  ✓ https://paradise.textilesbd.com/login    → Login works
+  ✓ https://paradise.textilesbd.com/admin    → Admin panel works
+  ✓ Upload a product image → visible in admin
+  ✓ Test Stripe checkout with test card: 4242 4242 4242 4242
+
+STEP 10 — Delete setup.php
+----------------------------
+  VERY IMPORTANT: Delete public/setup.php after deployment!
+
+  Via Terminal:
+    rm /home/yourusername/paradise_textiles/public/setup.php
+
+  Or via File Manager → Navigate to public/ → Delete setup.php
+
+
+================================================================
+ TROUBLESHOOTING COMMON ERRORS
+================================================================
+
+ERROR: "No application encryption key has been specified"
+  FIX: Run: php artisan key:generate --force
+
+ERROR: "SQLSTATE[HY000] [1045] Access denied for user"
+  FIX: Check DB_USERNAME and DB_PASSWORD in .env
+       On local: DB_USERNAME=root, DB_PASSWORD= (empty)
+
+ERROR: "Class not found" or "Target class does not exist"
+  FIX: Run: php artisan config:clear && php artisan cache:clear
+
+ERROR: "storage/logs is not writable"
+  FIX: chmod -R 775 storage bootstrap/cache
+
+ERROR: Images not showing after upload
+  FIX: Run: php artisan storage:link
+       On cPanel: creates public/storage symlink
+
+ERROR: 500 Server Error in production
+  FIX: 1. Set APP_DEBUG=true temporarily
+       2. Check storage/logs/laravel.log for error message
+       3. Fix issue, then set APP_DEBUG=false again
+
+ERROR: "mix is not defined" or asset 404
+  FIX: This project uses CDN assets — no mix/vite needed.
+       Check public/css/ and public/js/ exist on server.
+
+ERROR: Cart AJAX not working (CSRF)
+  FIX: Check that <meta name="csrf-token"> exists in layouts/app.blade.php
+       It should be there already in line 5.
+
+ERROR: Stripe webhook 400 signature error
+  FIX: Verify STRIPE_WEBHOOK_SECRET in .env matches your Stripe dashboard
+
+================================================================
+ FINAL VERIFIED CHECKLIST
+================================================================
+
+LOCAL (XAMPP):
+  [ ] paradise_textiles database created in phpMyAdmin
+  [ ] .env has correct DB credentials
+  [ ] php artisan key:generate  → APP_KEY set
+  [ ] php artisan migrate       → 8 tables created
+  [ ] php artisan db:seed       → sample data loaded
+  [ ] php artisan storage:link  → symlink created
+  [ ] php artisan serve         → app runs at localhost:8000
+  [ ] Home page loads ✓
+  [ ] Can register / login ✓
+  [ ] Admin panel accessible ✓
+  [ ] Products list + filter work ✓
+  [ ] Cart add/remove/update work ✓
+
+PRODUCTION (cPanel):
+  [ ] Subdomain points to /public folder
+  [ ] PHP 8.2+ set in cPanel
+  [ ] MySQL database + user created in cPanel
+  [ ] Production .env uploaded with correct values
+  [ ] Files uploaded (including vendor/)
+  [ ] setup.php run and DELETED
+  [ ] SSL certificate active (HTTPS)
+  [ ] php artisan config:cache & route:cache run
+  [ ] Home page loads over HTTPS ✓
+  [ ] Admin login works ✓
+  [ ] Product upload with images works ✓
+  [ ] Stripe test payment works ✓
+  [ ] setup.php deleted ✓
+
+================================================================
+ FILE LOCATIONS REFERENCE
+================================================================
+  .env (local)         D:\paradise.textilesbd.com\.env
+  .env (production)    D:\paradise.textilesbd.com\.env.production
+  Logs                 storage/logs/laravel.log
+  Uploaded images      storage/app/public/products/
+  Public images URL    /storage/products/filename.jpg
+  Admin email          admin@paradise.textilesbd.com
+  Admin password       admin1234
+  Project URL (local)  http://localhost:8000
+  Project URL (live)   https://paradise.textilesbd.com
+
+================================================================

@@ -1,0 +1,25 @@
+# ==============================================================
+# Paradise Textiles — Root .htaccess
+# ==============================================================
+# PURPOSE:
+#   This file is for OPTION B deployment ONLY.
+#   Use this if your cPanel subdomain document root points to
+#   the PROJECT ROOT instead of the /public subfolder.
+#
+# IF USING OPTION A (recommended):
+#   Your subdomain document root = /home/user/paradise_textiles/public
+#   → This root .htaccess is NOT needed (ignore it)
+#   → The public/.htaccess handles everything
+#
+# IF USING OPTION B (fallback):
+#   Your subdomain document root = /home/user/paradise_textiles/
+#   → This file redirects all traffic into /public
+# ==============================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redirect all requests to the /public subfolder
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ /public/$1 [L,QSA]
+</IfModule>
