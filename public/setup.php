@@ -11,7 +11,7 @@
  * USAGE:
  *   1. Upload project files to server (see deployment guide)
  *   2. Rename .env.production → .env and fill in real credentials
- *   3. Visit: https://paradise.textilesbd.com/setup.php?token=paradise2025setup
+ *   3. Visit: https://paradise.textilesbd.com/setup.php?token=paradise_deploy_2026_secure_key
  *   4. Wait for all steps to complete (green checkmarks)
  *   5. !! DELETE THIS FILE IMMEDIATELY AFTER SUCCESS !!
  *      → cPanel File Manager → public/ → delete setup.php
@@ -26,7 +26,7 @@
 // =====================================================================
 // ⚠️  CHANGE THIS TOKEN before uploading to your server!
 // =====================================================================
-define('SETUP_TOKEN', 'paradise2025setup');
+define('SETUP_TOKEN', 'paradise_deploy_2026_secure_key');
 // =====================================================================
 
 // ── Security gate ────────────────────────────────────────────────────
